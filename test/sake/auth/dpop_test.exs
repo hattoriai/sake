@@ -53,6 +53,10 @@ defmodule Sake.Auth.DPoPTest do
 
       {:ok, key} = JWT.private_key(DPoP.generate_key())
       assert JWT.default_alg(key) == "ES256"
+
+      {:ok, key} = JWT.private_key(DPoP.generate_key(:p384))
+      assert JWT.default_alg(key) == "ES384"
+      assert {:ok, _jkt} = check(DPoP.proof(key, "POST", @mcp))
     end
 
     test "the RFC 7638 thumbprint, and jose's for an EC key" do

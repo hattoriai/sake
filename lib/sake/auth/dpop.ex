@@ -47,10 +47,14 @@ defmodule Sake.Auth.DPoP do
 
   # ---- the client's side
 
-  @doc "A new P-256 private key, as PEM (PKCS #8): ES256, the algorithm every DPoP server supports."
-  @spec generate_key() :: String.t()
-  def generate_key do
-    key = :public_key.generate_key({:namedCurve, :secp256r1})
+  @doc """
+  A new private key, as PEM (PKCS #8): P-256 (ES256, the algorithm every
+  DPoP server supports) by default, or P-384 (ES384) with `:p384`.
+  """
+  @spec generate_key(:p256 | :p384) :: String.t()
+  def generate_key(curve \\ :p256) do
+    named = Map.fetch!(%{p256: :secp256r1, p384: :secp384r1}, curve)
+    key = :public_key.generate_key({:namedCurve, named})
     :public_key.pem_encode([:public_key.pem_entry_encode(:PrivateKeyInfo, key)])
   end
 
