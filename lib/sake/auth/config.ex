@@ -46,7 +46,8 @@ defmodule Sake.Auth.Config do
   `signing_keys:` are the keys ID tokens are signed with: a list of
   `[kid: "2026-10", pem: pem]` (or maps with those keys), each a PEM
   private key, RSA (2048 bits or more, signing RS256), P-256 (ES256) or
-  P-384 (ES384), with a `kid` of its own. The first one signs, and all
+  P-384 (ES384), with a `kid` of its own; prefer RSA of 3072 bits or
+  P-384. The first one signs, and all
   of them are published at the JWKS endpoint, so a key is rotated by
   putting the new one first, and dropped once the ID tokens it signed
   have expired. Only with `openid:`.

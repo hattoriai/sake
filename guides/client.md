@@ -679,8 +679,8 @@ needs the optional `jose` dependency: `openid: true` raises without it.
 
 With DPoP (RFC 9449, SEP-1932) the client's tokens are bound to a key it
 holds, and a token that leaks is useless without the key. The client
-uses it when the authorization server's metadata lists ES256 in
-`dpop_signing_alg_values_supported`, and when the optional `jose`
+uses it when the authorization server's metadata lists ES256 or ES384
+in `dpop_signing_alg_values_supported`, and when the optional `jose`
 dependency is there:
 
 ```elixir
@@ -689,7 +689,8 @@ auth: [..., dpop: true]     # send proofs to any server (raises without jose)
 auth: [..., dpop: false]    # bearer tokens only
 ```
 
-Each authorization makes a new P-256 key. Every token request (the code
+Each authorization makes a new key: P-384 (ES384) when the authorization
+server lists ES384, P-256 (ES256) otherwise. Every token request (the code
 exchange, a refresh, the machine grants) carries a proof made with it,
 and a token that comes back with `token_type` `DPoP` is bound to it;
 a server that binds nothing answers `Bearer`, and the token goes as a

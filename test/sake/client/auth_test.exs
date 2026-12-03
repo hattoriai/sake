@@ -98,6 +98,19 @@ defmodule Sake.Client.AuthTest do
                for({k, _} = h <- sent, k in ~w(authorization dpop), do: h)
     end
 
+    test "the key is P-384 with a server that lists ES384, else P-256", ctx do
+      cases = [{["ES256", "ES384"], "ES384", "P-384"}, {["ES256"], "ES256", "P-256"}]
+
+      for {algs, alg, crv} <- cases do
+        {_base, url} = serve(ctx, metadata: %{"dpop_signing_alg_values_supported" => algs})
+
+        assert {:ok, _session} = Client.connect(url, auth: @auth)
+        assert {_params, %{"dpop" => proof}} = find(requests(), "POST", "/token")
+        assert {:ok, header, _claims} = Sake.Auth.JWT.peek(proof)
+        assert %{"alg" => ^alg, "jwk" => %{"crv" => ^crv}} = header
+      end
+    end
+
     test "a resource that requires DPoP gets it, whatever the authorization server lists", ctx do
       {_base, url} =
         serve(ctx, resource_metadata: %{"dpop_bound_access_tokens_required" => true})

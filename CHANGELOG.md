@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **DPoP keys are P-384 where the server takes ES384.** The client made
+  a P-256 key (ES256) for every authorization. It now makes a P-384 key
+  (ES384) when the authorization server lists ES384 in
+  `dpop_signing_alg_values_supported`, and P-256 otherwise; `:auto` also
+  uses DPoP with a server that lists only ES384. Sake's own server lists
+  both, so a Sake client and server now bind tokens to P-384 keys.
+  `Sake.Auth.DPoP.generate_key/1` takes `:p256` (the default) or `:p384`.
+- **The guides recommend RSA of 3072 bits or P-384 for `signing_keys:`**,
+  after the NSA's advisory of December 2026, with the `openssl` commands
+  to make them. Keys already in use keep working.
+
 ## 0.6.1 (2026-11-03)
 
 ### Fixed
