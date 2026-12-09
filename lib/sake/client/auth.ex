@@ -117,12 +117,13 @@ defmodule Sake.Client.Auth do
   that leaks is useless without it:
 
     * `:dpop` — `:auto` (the default) uses DPoP with an authorization
-      server whose metadata lists ES256 in
+      server whose metadata lists ES256 or ES384 in
       `dpop_signing_alg_values_supported`; `true` sends proofs to any
       server; `false` never does. It needs the optional `jose`
       dependency: without it, `:auto` never uses DPoP, and `true` raises.
 
-  With DPoP, each authorization makes a new P-256 key, kept with the
+  With DPoP, each authorization makes a new key, P-384 (ES384) when the
+  authorization server lists ES384 and P-256 (ES256) otherwise, kept with the
   token (as PEM, in the `:store` too: a bound token is useless without
   it). Every token request carries a proof made with it, and every
   request to the MCP server sends the token with the `DPoP` scheme and a
@@ -1116,20 +1117,23 @@ defmodule Sake.Client.Auth do
   # A new authorization gets a new key, when the client uses DPoP with
   # this server at all: when asked to, when the resource requires it (its
   # authorization server must then bind tokens whatever its metadata
-  # says, and ES256 is the algorithm every DPoP server takes), or when
-  # the authorization server offers ES256.
+  # says), or when the authorization server offers ES256 or ES384. The key
+  # is P-384 (ES384) when the server lists ES384, the larger curve; P-256
+  # (ES256) otherwise, the algorithm every DPoP server takes.
   defp new_key(%__MODULE__{dpop: false}, _server), do: nil
 
   defp new_key(auth, server) do
+    algs = List.wrap(server.metadata["dpop_signing_alg_values_supported"])
+
     cond do
       not DPoP.available?() ->
         nil
 
-      auth.dpop == true or Map.get(server, :dpop_required) == true ->
-        DPoP.generate_key()
+      "ES384" in algs ->
+        DPoP.generate_key(:p384)
 
-      "ES256" in List.wrap(server.metadata["dpop_signing_alg_values_supported"]) ->
-        DPoP.generate_key()
+      auth.dpop == true or Map.get(server, :dpop_required) == true or "ES256" in algs ->
+        DPoP.generate_key(:p256)
 
       true ->
         nil

@@ -420,8 +420,18 @@ signed with:
 
 Each key is a PEM private key with a `kid` of its own: RSA of 2048 bits
 or more (signing RS256, which every OpenID Connect client takes), P-256
-(ES256) or P-384 (ES384). Make one with `openssl genpkey -algorithm RSA
--pkeyopt rsa_keygen_bits:2048`. Sake raises when it starts with
+(ES256) or P-384 (ES384). Prefer RSA of 3072 bits or P-384: since the
+NSA's advisory of December 2026, 2048-bit RSA and P-256 are no longer
+the classical keys it recommends. RSA of 3072 bits keeps RS256, so every
+client still takes it:
+
+```sh
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384
+```
+
+To move an existing deployment, add the new key first and keep the old
+one until its ID tokens have expired (rotation, below). Sake raises when it starts with
 `openid:` but no key or no `jose`, with a key it cannot read, or with
 two keys of the same `kid`. `openid: [id_token_ttl: 300]` sets how long
 an ID token lasts, in seconds (the access token's lifetime by default).
